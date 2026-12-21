@@ -1,6 +1,6 @@
 # AGENTS.md - Librarium contributor and agent guide
 
-This file is the entry point for developers and coding agents working on Librarium. Read it first, then follow the setup steps that match your task.
+This file is the entry point for developers and coding agents working on Librarium. Read it first, then follow the setup steps that match your task. This is a **public open-source repository** - keep every commit, file, doc, and demo seed free of secrets, personal data, private reading lists, local paths, and personal signing or device identifiers.
 
 ## Project goal
 
@@ -100,6 +100,8 @@ Additional checks depending on the change:
 - Use small, focused changes that follow the existing component and server style.
 
 ## Privacy and security rules
+
+0. This is a **public repository**. Never commit secrets, personal data, private reading lists, local paths, or personal signing or device identifiers.
 
 1. Never commit `.env.local`, environment secrets, API keys, tokens, certificates, or signing profiles.
 2. The frontend may use only the public Supabase publishable key (or legacy anon key). Never use or document privileged server-side keys in the app.
