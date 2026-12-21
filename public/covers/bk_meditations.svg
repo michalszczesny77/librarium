@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="Meditations by Marcus Aurelius">
+  <title>Meditations by Marcus Aurelius</title>
+  <rect width="400" height="600" fill="#463c5f"/>
+  <rect x="0" y="0" width="24" height="600" fill="#000000" opacity="0.16"/>
+  <rect x="54" y="42" width="300" height="516" fill="none" stroke="#d6b46d" stroke-width="1" opacity="0.55"/>
+  <line x1="164" y1="92" x2="236" y2="92" stroke="#d6b46d" stroke-width="2" opacity="0.9"/>
+<g fill="none" stroke="#d6b46d" stroke-width="2" opacity="0.9"><circle cx="200" cy="168" r="24"/><circle cx="200" cy="168" r="4" fill="#d6b46d"/></g>
+  <text x="200" y="270" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="48" font-weight="600" fill="#f2ebdf" letter-spacing="-0.5">Meditations</text>
+  <line x1="176" y1="466" x2="224" y2="466" stroke="#d6b46d" stroke-width="1.5" opacity="0.9"/>
+  <text x="200" y="500" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="2" fill="#f2ebdf" opacity="0.92">MARCUS AURELIUS</text>
+</svg>

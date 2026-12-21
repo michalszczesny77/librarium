@@ -1,0 +1,46 @@
+{
+  "name": "librarium",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Librarium: a personal home library app for web, PWA, iOS, and macOS with optional Supabase sync",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n web,api -c cyan,magenta \"vite\" \"npm:server\"",
+    "server": "tsx server/index.ts",
+    "start": "tsx server/index.ts",
+    "test:api": "node scripts/smoke-test.mjs",
+    "build": "tsc --noEmit && vite build",
+    "build:mobile": "tsx scripts/build-mobile.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/preferences": "^9.0.2",
+    "@supabase/supabase-js": "^2.120.1",
+    "framer-motion": "^11.11.17",
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "totalBooks": 6,
+  "covers": {
+    "bk_ddia": {
+      "file": "bk_ddia.svg",
+      "url": "/covers/bk_ddia.svg",
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann"
+    },
+    "bk_pragprog": {
+      "file": "bk_pragprog.svg",
+      "url": "/covers/bk_pragprog.svg",
+      "title": "The Pragmatic Programmer",
+      "author": "Andrew Hunt and David Thomas"
+    },
+    "bk_deepwork": {
+      "file": "bk_deepwork.svg",
+      "url": "/covers/bk_deepwork.svg",
+      "title": "Deep Work",
+      "author": "Cal Newport"
+    },
+    "bk_sapiens": {
+      "file": "bk_sapiens.svg",
+      "url": "/covers/bk_sapiens.svg",
+      "title": "Sapiens",
+      "author": "Yuval Noah Harari"
+    },
+    "bk_dune": {
+      "file": "bk_dune.svg",
+      "url": "/covers/bk_dune.svg",
+      "title": "Dune",
+      "author": "Frank Herbert"
+    },
+    "bk_meditations": {
+      "file": "bk_meditations.svg",
+      "url": "/covers/bk_meditations.svg",
+      "title": "Meditations",
+      "author": "Marcus Aurelius"
+    }
+  }
+}

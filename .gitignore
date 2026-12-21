@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-mobile/
+macos/Librarium.app/
+
+# Local library state (created on first launch)
+data/
+
+# Environment and local signing
+.env
+.env.*
+!.env.example
+*.xcconfig.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Xcode user data
+xcuserdata/
+DerivedData/
+.swiftpm/
+
+# Editors and system files
+.DS_Store
+.idea/
+.vscode/

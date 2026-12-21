@@ -1,0 +1,901 @@
+@import 'tailwindcss';
+
+/* =========================================================
+   Biblioteka - „Cicha Półka 2.1” (DESIGN-V2.1)
+   Tokeny: light (domyślny) + dark przez :root[data-theme="dark"]
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --bg: #fafaf8;
+  --bg-grouped: #f3f3f0;
+  --bg-fill: #efefec;
+  --surface: #ffffff;
+  --surface-2: #f5f5f2;
+  --scrim: rgba(20, 20, 18, 0.32);
+  --ink: #1b1b19;
+  --ink-2: #66665f;
+  --ink-3: #8d8d86;
+  --line: rgba(58, 58, 52, 0.12);
+  --line-strong: rgba(58, 58, 52, 0.22);
+  --accent: #0b67d0;
+  --accent-press: #0956b0;
+  --accent-tint: rgba(11, 103, 208, 0.1);
+  --accent-fill: #0b67d0;
+  --on-accent: #ffffff;
+  --danger: #c9141f;
+  --danger-tint: rgba(201, 20, 31, 0.08);
+  --elev-cover: 0 1px 2px rgba(20, 20, 18, 0.06), 0 6px 16px rgba(20, 20, 18, 0.07);
+  --elev-cover-hover: 0 2px 4px rgba(20, 20, 18, 0.06), 0 12px 24px rgba(20, 20, 18, 0.1);
+  --elev-sheet: 0 -8px 32px rgba(20, 20, 18, 0.12);
+  --pill-bg: #efefec;
+  --pill-fg: #3f3f3a;
+  --pill-line: #d2d2cc;
+  --st-desk-dot: #0b67d0;
+  --st-desk-bg: #e6f0fd;
+  --st-desk-fg: #0a4a91;
+  --st-desk-line: #b9d3f5;
+  --st-night-dot: #5b54d6;
+  --st-night-bg: #eceafc;
+  --st-night-fg: #39329c;
+  --st-night-line: #c9c5f2;
+  --st-queue-dot: #7d7d75;
+  --st-queue-bg: #ececea;
+  --st-queue-fg: #3f3f3a;
+  --st-queue-line: #d2d2cc;
+  --st-read-dot: #2e8b4f;
+  --st-read-bg: #e3f3e8;
+  --st-read-fg: #155c2c;
+  --st-read-line: #b7dfc3;
+  --st-buy-dot: #14889c;
+  --st-buy-bg: #e2f2f5;
+  --st-buy-fg: #0a5664;
+  --st-buy-line: #b3dde6;
+  --st-drop-dot: transparent;
+  --st-drop-bg: transparent;
+  --st-drop-fg: #55554f;
+  --st-drop-line: #8f8f87;
+  --pin-badge-bg: #ffffff;
+  --pin-badge-fg: #1b1b19;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Uzupełniające tokeny */
+  --cover-hairline: rgba(20, 20, 18, 0.06);
+  --toast-bg: #1c1c1e;
+  --toast-fg: #ffffff;
+  --scrollbar-thumb: rgba(58, 58, 52, 0.28);
+  --shelf-fade: var(--bg);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #10100f;
+  --bg-grouped: #191918;
+  --bg-fill: #282826;
+  --surface: #1c1c1a;
+  --surface-2: #242422;
+  --scrim: rgba(0, 0, 0, 0.58);
+  --ink: #f4f4f1;
+  --ink-2: #a6a69f;
+  --ink-3: #8b8b85;
+  --line: rgba(235, 235, 228, 0.13);
+  --line-strong: rgba(235, 235, 228, 0.23);
+  --accent: #62aeff;
+  --accent-press: #85beff;
+  --accent-tint: rgba(98, 174, 255, 0.15);
+  --accent-fill: #0b67d0;
+  --on-accent: #ffffff;
+  --danger: #ff5c50;
+  --danger-tint: rgba(255, 92, 80, 0.14);
+  --elev-cover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 16px rgba(0, 0, 0, 0.4);
+  --elev-cover-hover: 0 2px 4px rgba(0, 0, 0, 0.5), 0 12px 24px rgba(0, 0, 0, 0.55);
+  --elev-sheet: 0 -8px 32px rgba(0, 0, 0, 0.5);
+  --pill-bg: #2a2a28;
+  --pill-fg: #d6d6d0;
+  --pill-line: #3e3e3a;
+  --st-desk-dot: #7db8ff;
+  --st-desk-bg: #152a42;
+  --st-desk-fg: #a8d0ff;
+  --st-desk-line: #2d4f78;
+  --st-night-dot: #a7a1ff;
+  --st-night-bg: #232147;
+  --st-night-fg: #c3bfff;
+  --st-night-line: #3d3a73;
+  --st-queue-dot: #9a9a92;
+  --st-queue-bg: #2a2a28;
+  --st-queue-fg: #d6d6d0;
+  --st-queue-line: #3e3e3a;
+  --st-read-dot: #5ed48a;
+  --st-read-bg: #16301f;
+  --st-read-fg: #8fe0ab;
+  --st-read-line: #28543a;
+  --st-buy-dot: #57c9dc;
+  --st-buy-bg: #113037;
+  --st-buy-fg: #7fd5e3;
+  --st-buy-line: #1e4a55;
+  --st-drop-dot: transparent;
+  --st-drop-bg: transparent;
+  --st-drop-fg: #c6c6bf;
+  --st-drop-line: #77776f;
+  --pin-badge-bg: #f5f5f7;
+  --pin-badge-fg: #1c1c1a;
+
+  --cover-hairline: rgba(235, 235, 228, 0.08);
+  --toast-bg: #f5f5f7;
+  --toast-fg: #000000;
+  --scrollbar-thumb: rgba(235, 235, 228, 0.24);
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI',
+    system-ui, sans-serif;
+  --font-serif: ui-serif, 'New York', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia,
+    serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-grouped: var(--bg-grouped);
+  --color-fill: var(--bg-fill);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-press: var(--accent-press);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-cover: var(--elev-cover);
+  --shadow-cover-hover: var(--elev-cover-hover);
+  --shadow-sheet: var(--elev-sheet);
+}
+
+/* =========================================================
+   Baza
+   ========================================================= */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--bg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior-y: auto;
+  }
+
+  #root {
+    background: var(--bg);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  img {
+    max-width: 100%;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .book-card,
+  .book-card * {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  ::selection {
+    background: var(--accent-tint);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* =========================================================
+   Layout / safe-area
+   ========================================================= */
+.container-page {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 1024px) {
+  .container-page {
+    max-width: 1184px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================================
+   Header
+   - mobile: Large Title w naturalnym przepływie + kompaktowy pasek 52 px po scrollu (> 40 px)
+   - desktop: sticky 72 px, jedna linia
+   - bez rozmywania tla: stale jednolite tlo var(--bg) (brak poświaty w dark mode)
+   ========================================================= */
+.app-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  box-shadow: inset 0 -1px 0 transparent;
+  transition: box-shadow 180ms var(--ease-out);
+}
+
+.app-header.is-compact {
+  background: var(--bg);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+.mobile-compact-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 180ms var(--ease-out),
+    visibility 0s linear 180ms;
+}
+
+.mobile-compact-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.mobile-compact-bar.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 180ms var(--ease-out),
+    visibility 0s linear 0s;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  color: var(--ink);
+  transition: background-color 150ms var(--ease-out);
+}
+
+.icon-btn-36 {
+  width: 36px;
+  height: 36px;
+}
+
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--bg-fill);
+  }
+  .icon-btn:active {
+    background: var(--bg-fill);
+    transform: scale(0.94);
+  }
+}
+
+@media (hover: none) {
+  .icon-btn:active {
+    background: var(--bg-fill);
+  }
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 600;
+  transition: background-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-press);
+  }
+  .btn-primary:active:not(:disabled) {
+    background: var(--accent-press);
+    transform: scale(0.98);
+  }
+}
+
+.btn-primary:disabled {
+  background: var(--bg-fill);
+  color: var(--ink-3);
+}
+
+/* =========================================================
+   Wyszukiwarka
+   ========================================================= */
+.search-input {
+  border: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration,
+.search-input::-webkit-search-results-button,
+.search-input::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+
+.search-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.search-clear-btn {
+  transition: opacity 120ms var(--ease-out);
+}
+.search-clear-btn:active {
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .search-clear-btn:hover {
+    opacity: 0.7;
+  }
+}
+
+/* =========================================================
+   Pille statusów - czytelne (24 px, 12 px / 600, padding 4×9)
+   ========================================================= */
+.st-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 4px 9px;
+  border: 1px solid var(--pill-line);
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-pill-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+/* Na wąskiej karcie mobile (112 px) pill musi pomieścić pełne „Szafka nocna”. */
+@media (max-width: 1023px) {
+  .st-pill {
+    gap: 4px;
+    padding: 4px 7px;
+  }
+  .st-pill-ic svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.st-pill-desk {
+  background: var(--st-desk-bg);
+  color: var(--st-desk-fg);
+  border-color: var(--st-desk-line);
+}
+.st-pill-night {
+  background: var(--st-night-bg);
+  color: var(--st-night-fg);
+  border-color: var(--st-night-line);
+}
+.st-pill-read {
+  background: var(--st-read-bg);
+  color: var(--st-read-fg);
+  border-color: var(--st-read-line);
+}
+.st-pill-dnf {
+  background: var(--st-drop-bg);
+  color: var(--st-drop-fg);
+  border-color: var(--st-drop-line);
+}
+.st-pill-wish {
+  background: var(--st-buy-bg);
+  color: var(--st-buy-fg);
+  border-color: var(--st-buy-line);
+}
+.st-pill-queue {
+  background: var(--st-queue-bg);
+  color: var(--st-queue-fg);
+  border-color: var(--st-queue-line);
+}
+
+/* Pill wyboru statusu: wizualnie 36 px, tap 44 px */
+.stp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 4px 0;
+  border-radius: 999px;
+}
+
+.stp-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.stp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--bg-fill);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+
+.stp-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background: var(--ink-3);
+}
+
+.stp-dot-empty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+}
+
+.stp-ic {
+  flex: 0 0 auto;
+  color: var(--ink-3);
+}
+
+@media (hover: hover) {
+  .stp-btn:hover .stp:not(.is-selected) {
+    color: var(--ink);
+  }
+  .stp-btn:active .stp {
+    transform: scale(0.96);
+  }
+}
+
+.stp-desk.is-selected {
+  background: var(--st-desk-bg);
+  color: var(--st-desk-fg);
+  box-shadow: inset 0 0 0 1.5px var(--st-desk-dot);
+}
+.stp-desk.is-selected .stp-ic {
+  color: var(--st-desk-dot);
+}
+
+.stp-nightstand.is-selected {
+  background: var(--st-night-bg);
+  color: var(--st-night-fg);
+  box-shadow: inset 0 0 0 1.5px var(--st-night-dot);
+}
+.stp-nightstand.is-selected .stp-ic {
+  color: var(--st-night-dot);
+}
+
+.stp-read.is-selected {
+  background: var(--st-read-bg);
+  color: var(--st-read-fg);
+  box-shadow: inset 0 0 0 1.5px var(--st-read-dot);
+}
+.stp-read.is-selected .stp-ic {
+  color: var(--st-read-dot);
+}
+
+.stp-dnf.is-selected {
+  background: var(--st-drop-bg);
+  color: var(--st-drop-fg);
+  box-shadow: inset 0 0 0 1.5px var(--st-drop-fg);
+}
+.stp-dnf.is-selected .stp-dot-empty {
+  box-shadow: inset 0 0 0 1.5px var(--st-drop-fg);
+}
+
+.stp-wishlist.is-selected {
+  background: var(--st-buy-bg);
+  color: var(--st-buy-fg);
+  box-shadow: inset 0 0 0 1.5px var(--st-buy-dot);
+}
+.stp-wishlist.is-selected .stp-ic {
+  color: var(--st-buy-dot);
+}
+
+/* =========================================================
+   Półka: jeden poziomy rząd z natywnym swipe
+   ========================================================= */
+.shelf-row-wrap {
+  min-width: 0;
+}
+
+.shelf-row {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-padding-left: 16px;
+  scroll-padding-right: 16px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.shelf-row::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .shelf-row {
+    scroll-padding-left: 32px;
+    scroll-padding-right: 32px;
+  }
+}
+
+.shelf-fade {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 140ms var(--ease-out);
+}
+
+.shelf-fade-left {
+  left: 0;
+  background: linear-gradient(to right, var(--shelf-fade) 15%, transparent);
+}
+
+.shelf-fade-right {
+  right: 0;
+  background: linear-gradient(to left, var(--shelf-fade) 15%, transparent);
+}
+
+.shelf-fade.is-visible {
+  opacity: 1;
+}
+
+@media (min-width: 1024px) {
+  .shelf-fade {
+    width: 40px;
+  }
+}
+
+/* =========================================================
+   Karta książki
+   ========================================================= */
+.book-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  border-radius: 10px;
+  outline-offset: 3px;
+  transition: transform 120ms var(--ease-out);
+}
+
+.book-card-cover {
+  border-radius: 8px;
+  box-shadow:
+    var(--elev-cover),
+    0 0 0 0.5px var(--cover-hairline);
+}
+
+@media (hover: hover) {
+  .book-card:hover {
+    transform: translateY(-2px);
+  }
+  .book-card:active {
+    transform: scale(0.985);
+  }
+}
+
+/* Dotyk: bez animowanych transformacji i cieni */
+@media (hover: none) {
+  .book-card,
+  .pinned-slot,
+  .queue-row-btn {
+    transition: none;
+  }
+  .book-card:hover,
+  .book-card:active,
+  .pinned-slot:hover,
+  .pinned-slot:active,
+  .queue-row-btn:hover,
+  .queue-row-btn:active {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   Czytam teraz (sloty + wiersz kolejek)
+   ========================================================= */
+.pinned-slot {
+  transition: transform 120ms var(--ease-out);
+}
+
+.pinned-slot,
+.pinned-slot * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.queue-row-btn {
+  transition: transform 120ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .pinned-slot:active {
+    transform: scale(0.985);
+  }
+  .queue-row-btn:active {
+    transform: scale(0.98);
+  }
+}
+
+/* Strzałki kolejności w QueueOrderSheet */
+.queue-icon-btn {
+  transition: opacity 120ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .queue-icon-btn:hover:not(:disabled) {
+    opacity: 0.6;
+  }
+  .queue-icon-btn:active:not(:disabled) {
+    opacity: 0.4;
+  }
+}
+
+@media (hover: none) {
+  .queue-icon-btn:active:not(:disabled) {
+    opacity: 0.65;
+  }
+}
+
+/* =========================================================
+   Arkusze (Sheet) - lekkie tranzycje CSS, bez blur
+   ========================================================= */
+.sheet-scrim {
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.sheet-scrim.is-open {
+  opacity: 1;
+}
+
+.sheet-panel {
+  transform: translate3d(0, 100%, 0);
+  transition: transform 240ms var(--ease-out);
+}
+
+.sheet-panel.is-open {
+  transform: translate3d(0, 0, 0);
+}
+
+@media (min-width: 1024px) {
+  .sheet-panel {
+    transform: translate3d(0, 0, 0) scale(0.98);
+    opacity: 0;
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
+  .sheet-panel.is-open {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Menu „Więcej” - te same lekkie tranzycje CSS co Sheet, bez Framer Motion.
+   Mobile: panel od dołu (translateY 100% → 0). Desktop: fade + scale .98 → 1. */
+.more-menu-backdrop {
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.more-menu-backdrop.is-open {
+  opacity: 1;
+}
+
+.more-menu-panel {
+  transform: translate3d(0, 100%, 0);
+  transition: transform 220ms var(--ease-out);
+}
+
+.more-menu-panel.is-open {
+  transform: translate3d(0, 0, 0);
+  transition: transform 240ms var(--ease-out);
+}
+
+@media (min-width: 1024px) {
+  .more-menu-panel {
+    transform: translate3d(0, -4px, 0) scale(0.98);
+    opacity: 0;
+    transform-origin: top right;
+    transition:
+      transform 150ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+  }
+  .more-menu-panel.is-open {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+    transition:
+      transform 180ms var(--ease-out),
+      opacity 180ms var(--ease-out);
+  }
+}
+
+/* =========================================================
+   Loading (szkielety)
+   ========================================================= */
+.skeleton {
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* =========================================================
+   prefers-reduced-motion: bez transformacji i animacji
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .book-card:hover,
+  .book-card:active,
+  .icon-btn:active,
+  .stp-btn:active .stp,
+  .pinned-slot:active,
+  .queue-row-btn:active {
+    transform: none !important;
+  }
+
+  .skeleton {
+    animation: none !important;
+    opacity: 0.8;
+  }
+}

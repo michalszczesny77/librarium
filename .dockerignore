@@ -1,0 +1,29 @@
+# Dependencies and build output (rebuilt inside the image)
+node_modules
+dist
+dist-mobile
+data
+macos/Librarium.app
+
+# Repo and tooling
+.git
+.gitignore
+ios
+macos
+supabase
+docs
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.xcconfig.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local temporary files
+coverage
+tmp
