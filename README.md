@@ -100,6 +100,8 @@ npm run build:mobile
 open ios/App/App.xcodeproj
 ```
 
+Pushes to `main` also publish an over-the-air web bundle to GitHub Releases; the app checks it at launch and offers a quick **Update now** reload. See the OTA section in [IOS.md](IOS.md).
+
 Full instructions, signing notes, OAuth deep link setup, and troubleshooting are in [IOS.md](IOS.md).
 
 ## macOS menu bar app

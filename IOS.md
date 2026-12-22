@@ -83,6 +83,17 @@ If sign-in does not return to the app, check those entries, rebuild with `npm ru
 
 `ios/App/App/CapacitorView.swift` defines `LibrariumBridgeViewController`, mounted from `App.swift`. It makes the WebView and scroll view backgrounds transparent, enables vertical bounce, and hides the iOS 26+ scroll edge effects so the dark theme has no light glow at the top of the screen.
 
+## Over-the-air updates
+
+The iOS app checks for new web bundles on launch and when it returns to the foreground. When a newer bundle is available, it shows an **Update available** dialog; **Update now** downloads the bundle and reloads the app.
+
+- The `Publish iOS OTA bundle` workflow (`.github/workflows/ota.yml`) runs on every push to `main`. It runs the API smoke test, builds `dist-mobile` with `npm run build:mobile`, zips it as `librarium-mobile-bundle.zip`, and publishes a GitHub Release tagged `ota-<version>` (version `1.0.<run_number>`).
+- The workflow needs repository Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the public project URL and publishable key) so cloud mode stays enabled in OTA builds. Without local `data/`, the workflow creates the neutral demo seed for the offline snapshot.
+- The app reads the latest `ota-*` release from the public GitHub Releases API and applies it with `@capgo/capacitor-updater` in manual mode (`autoUpdate: false`). `VITE_BUILD_VERSION` is embedded in the JS bundle to detect whether the running build is already current.
+- The plugin calls `notifyAppReady()` after the bundle loads. If a downloaded bundle does not become ready within `appReadyTimeout`, the plugin rolls back to the previous working bundle.
+- OTA updates cover the web layer only (JS, CSS, HTML, images, snapshot). Changes to Swift code, `Info.plist`, Capacitor plugins, or the app icon still require a new Xcode build and reinstall.
+- A free Apple ID development signature still expires after 7 days; OTA cannot bypass that. Use a paid developer account for longer-lived installs.
+
 ## Troubleshooting
 
 - **Xcode says packages are missing**: run `npm install` in the repository root, then reopen `App.xcodeproj` and let Xcode resolve packages again.

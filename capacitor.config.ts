@@ -15,6 +15,15 @@ const config: CapacitorConfig = {
     contentInset: 'never',
     backgroundColor: '#fafaf8',
   },
+  plugins: {
+    // Manual OTA flow: the app checks GitHub Releases and asks before applying.
+    CapacitorUpdater: {
+      autoUpdate: false,
+      statsUrl: '',
+      appReadyTimeout: 15000,
+      resetWhenUpdate: true,
+    },
+  },
 }
 
 export default config
