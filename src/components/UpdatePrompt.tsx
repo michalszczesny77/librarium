@@ -36,7 +36,7 @@ export function UpdatePrompt(): JSX.Element | null {
       } finally {
         if (timer) clearTimeout(timer)
       }
-      if (!manifest || !shouldOfferUpdate(manifest)) return
+      if (!manifest || !manifest.checksum || !shouldOfferUpdate(manifest)) return
       if (dismissedVersionRef.current === manifest.version) return
       if (busyRef.current) return
       setState((previous) => {

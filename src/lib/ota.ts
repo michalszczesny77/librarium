@@ -12,12 +12,14 @@ export const APP_BUILD_VERSION =
 export interface OtaManifest {
   version: string
   url: string
+  checksum?: string
   releaseUrl?: string
 }
 
 interface GitHubReleaseAsset {
   name?: unknown
   browser_download_url?: unknown
+  digest?: unknown
 }
 
 interface GitHubRelease {
@@ -67,9 +69,14 @@ export function parseOtaReleases(payload: unknown): OtaManifest | null {
       (candidate) => candidate && candidate.name === OTA_ASSET_NAME,
     )
     if (!asset || typeof asset.browser_download_url !== 'string') continue
+    const digest =
+      typeof asset.digest === 'string' && /^sha256:[0-9a-f]{64}$/i.test(asset.digest)
+        ? asset.digest.slice('sha256:'.length).toLowerCase()
+        : undefined
     return {
       version,
       url: asset.browser_download_url,
+      ...(digest ? { checksum: digest } : {}),
       ...(typeof release.html_url === 'string' ? { releaseUrl: release.html_url } : {}),
     }
   }
@@ -113,6 +120,7 @@ export async function downloadAndApplyUpdate(manifest: OtaManifest): Promise<voi
   const bundle = await CapacitorUpdater.download({
     url: manifest.url,
     version: manifest.version,
+    ...(manifest.checksum ? { checksum: manifest.checksum } : {}),
   })
   await CapacitorUpdater.set({ id: bundle.id })
 }
