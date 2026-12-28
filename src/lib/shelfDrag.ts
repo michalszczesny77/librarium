@@ -62,14 +62,17 @@ export function sortShelfBooks(
     const rest = baseSortShelfBooks(books.filter((book) => !used.has(book.id)))
     sorted = [...ordered, ...rest]
   }
-  // Przeczytane zawsze trafiaja na prawo, niezaleznie od recznej kolejnosci.
-  const unread: Book[] = []
+  // Pinowane (Desk/Nightstand) zawsze na poczatku, przeczytane zawsze na prawo,
+  // niezaleznie od recznej kolejnosci.
+  const pinned: Book[] = []
+  const middle: Book[] = []
   const read: Book[] = []
   for (const book of sorted) {
-    if (book.state === 'read') read.push(book)
-    else unread.push(book)
+    if (book.state === 'desk' || book.state === 'nightstand') pinned.push(book)
+    else if (book.state === 'read') read.push(book)
+    else middle.push(book)
   }
-  return [...unread, ...read]
+  return [...pinned, ...middle, ...read]
 }
 
 /** Pelna lista id posiadanych ksiazek na polce w aktualnej kolejnosci (bez wishlist). */
