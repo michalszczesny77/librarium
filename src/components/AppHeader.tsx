@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MoreHorizontal, Plus, ShoppingCart } from 'lucide-react'
 import { SearchField } from './SearchField.js'
 import { formatBooksCount } from './ShelfSection.js'
 
 const COMPACT_SCROLL_THRESHOLD = 40
-const DIRECTION_DELTA_THRESHOLD = 4
+// Zakres scrolla, w ktorym mobilny naglowek plynnie przechodzi z Large Title w maly tytul.
+const MOBILE_COLLAPSE_DISTANCE = 48
 
 function CartButton({
   cartCount,
@@ -45,24 +46,20 @@ function MobileActions({
   onAdd,
   onMenu,
   menuOpen,
-  inactive = false,
 }: {
   cartCount: number
   onCart: () => void
   onAdd: () => void
   onMenu: () => void
   menuOpen: boolean
-  inactive?: boolean
 }) {
-  const tabIndex = inactive ? -1 : undefined
   return (
-    <div className={`flex shrink-0 items-center ${inactive ? 'invisible' : ''}`} aria-hidden={inactive || undefined}>
+    <div className="flex shrink-0 items-center">
       <CartButton cartCount={cartCount} onCart={onCart} />
       <button
         type="button"
         onClick={onAdd}
         aria-label="Add book"
-        tabIndex={tabIndex}
         className="icon-btn"
       >
         <Plus size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -73,7 +70,6 @@ function MobileActions({
         aria-label="Menu"
         aria-haspopup="menu"
         aria-expanded={menuOpen}
-        tabIndex={tabIndex}
         className="icon-btn -mr-1"
       >
         <MoreHorizontal size={22} strokeWidth={1.75} aria-hidden="true" />
@@ -99,40 +95,27 @@ export function AppHeader({
   cartCount: number
   menuOpen?: boolean
 }) {
-  const [compact, setCompact] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const mobileHeaderRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     let frame = 0
     let lastY = Math.max(0, window.scrollY)
-    let accumulated = 0
 
     const update = () => {
       frame = 0
       const y = Math.max(0, window.scrollY)
-      const delta = y - lastY
       lastY = y
 
-      // Desktop: sticky header dostaje subtelny cień po przekroczeniu progu (bez zmian).
+      // Desktop: sticky header dostaje subtelny cien po przekroczeniu progu.
       const nextScrolled = y > COMPACT_SCROLL_THRESHOLD
       setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled))
 
-      // Mobile: kompaktowy pasek kierunkowy. Przy górze zawsze ukryty,
-      // pokazuje się przy przewijaniu w dół treści, znika przy swipe w dół (scrollY maleje).
-      if (y <= COMPACT_SCROLL_THRESHOLD) {
-        accumulated = 0
-        setCompact((prev) => (prev ? false : prev))
-        return
-      }
-      if (delta === 0) return
-      if (accumulated !== 0 && Math.sign(delta) !== Math.sign(accumulated)) accumulated = 0
-      accumulated += delta
-      if (accumulated >= DIRECTION_DELTA_THRESHOLD) {
-        accumulated = 0
-        setCompact((prev) => (prev ? prev : true))
-      } else if (accumulated <= -DIRECTION_DELTA_THRESHOLD) {
-        accumulated = 0
-        setCompact((prev) => (prev ? false : prev))
+      // Mobile: tytul kurczy sie plynnie wraz ze scrollem (0 = Large Title, 1 = kompaktowy).
+      const header = mobileHeaderRef.current
+      if (header) {
+        const progress = Math.min(1, Math.max(0, y / MOBILE_COLLAPSE_DISTANCE))
+        header.style.setProperty('--header-compact', progress.toFixed(4))
       }
     }
 
@@ -141,11 +124,7 @@ export function AppHeader({
       frame = window.requestAnimationFrame(update)
     }
 
-    const initialScrolled = lastY > COMPACT_SCROLL_THRESHOLD
-    setScrolled(initialScrolled)
-    if (initialScrolled) setCompact(true)
-    accumulated = 0
-
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
@@ -155,11 +134,11 @@ export function AppHeader({
 
   return (
     <>
-      {/* Mobile: Large Title w normalnym przepływie strony (przewija się z treścią) */}
-      <header className="pt-[env(safe-area-inset-top,0px)] lg:hidden">
+      {/* Mobile: jeden sticky naglowek; tytul kurczy sie ciagle wraz z przewijaniem */}
+      <header ref={mobileHeaderRef} className="mobile-sticky-header sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)] lg:hidden">
         <div className="container-page">
           <div className="flex h-[52px] items-center justify-between gap-3">
-            <h1 className="header-large-title m-0 min-w-0 truncate text-[34px] leading-[41px] font-bold tracking-[-0.02em] whitespace-nowrap text-ink">
+            <h1 className="mobile-collapsing-title m-0 min-w-0 truncate font-bold tracking-[-0.02em] whitespace-nowrap text-ink">
               Librarium
             </h1>
             <MobileActions
@@ -168,18 +147,18 @@ export function AppHeader({
               onAdd={onAdd}
               onMenu={onMenu}
               menuOpen={menuOpen}
-              inactive={compact}
             />
           </div>
         </div>
+        <div aria-hidden="true" className="mobile-sticky-header-line" />
       </header>
 
-      {/* Mobile: wyszukiwarka przewija się z treścią */}
+      {/* Mobile: wyszukiwarka przewija sie z trescia */}
       <div className="container-page pt-0.5 pb-4 lg:hidden">
         <SearchField value={query} onChange={onQueryChange} inputId="library-search-mobile" />
       </div>
 
-      {/* Desktop ≥1024: sticky 72 px bar (jedna linia) */}
+      {/* Desktop >=1024: sticky 72 px bar (jedna linia) */}
       <header className={`app-header sticky top-0 z-40 hidden lg:block ${scrolled ? 'is-compact' : ''}`}>
         <div className="container-page">
           <div className="flex h-[72px] items-center gap-3">
@@ -216,29 +195,6 @@ export function AppHeader({
           </div>
         </div>
       </header>
-
-      {/* Mobile: kompaktowy pasek 52 px: pojawia się przy przewijaniu w dół (> 40 px), znika przy swipe w dół */}
-      <div
-        className={`mobile-compact-bar lg:hidden ${compact ? 'is-visible' : ''}`}
-        aria-hidden={!compact || undefined}
-        data-compact-visible={compact ? 'true' : undefined}
-      >
-        <div className="container-page pt-[env(safe-area-inset-top,0px)]">
-          <div className="flex h-[52px] items-center justify-between gap-3">
-            <span className="header-compact-title m-0 min-w-0 truncate text-[17px] leading-[22px] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink">
-              Librarium
-            </span>
-            <MobileActions
-              cartCount={cartCount}
-              onCart={onCart}
-              onAdd={onAdd}
-              onMenu={onMenu}
-              menuOpen={menuOpen}
-              inactive={!compact}
-            />
-          </div>
-        </div>
-      </div>
     </>
   )
 }

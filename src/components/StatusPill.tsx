@@ -1,20 +1,21 @@
-import { Check, Monitor, Moon, ShoppingBag, X } from 'lucide-react'
+import { Check, Monitor, Moon, ShoppingBag } from 'lucide-react'
 import { bookLabel, STATE_LABELS } from '../../shared/types.js'
 import type { BookState } from '../../shared/types.js'
+
+type VisibleState = Exclude<BookState, 'queue_desk' | 'queue_night' | 'dnf'>
 
 function isQueueState(state: BookState): state is 'queue_desk' | 'queue_night' {
   return state === 'queue_desk' || state === 'queue_night'
 }
 
-const PILL_CLASS: Record<Exclude<BookState, 'queue_desk' | 'queue_night'>, string> = {
+const PILL_CLASS: Record<VisibleState, string> = {
   desk: 'st-pill-desk',
   nightstand: 'st-pill-night',
   read: 'st-pill-read',
-  dnf: 'st-pill-dnf',
   wishlist: 'st-pill-wish',
 }
 
-function PillIcon({ state }: { state: Exclude<BookState, 'queue_desk' | 'queue_night'> }) {
+function PillIcon({ state }: { state: VisibleState }) {
   const common = { size: 13, strokeWidth: 2, 'aria-hidden': true } as const
   switch (state) {
     case 'desk':
@@ -23,8 +24,6 @@ function PillIcon({ state }: { state: Exclude<BookState, 'queue_desk' | 'queue_n
       return <Moon {...common} />
     case 'read':
       return <Check {...common} strokeWidth={2.25} />
-    case 'dnf':
-      return <X {...common} />
     case 'wishlist':
       return <ShoppingBag {...common} />
   }
@@ -41,22 +40,7 @@ export function StatusPill({
 }) {
   const fullLabel = bookLabel({ state, queuePosition })
 
-  if (isQueueState(state)) {
-    const Icon = state === 'queue_desk' ? Monitor : Moon
-    const iconColor = state === 'queue_desk' ? 'var(--st-desk-dot)' : 'var(--st-night-dot)'
-    return (
-      <span
-        className={`st-pill st-pill-queue ${className}`}
-        aria-label={fullLabel}
-        title={fullLabel}
-      >
-        <span className="st-pill-ic" aria-hidden="true" style={{ color: iconColor }}>
-          <Icon size={13} strokeWidth={2} />
-        </span>
-        <span className="min-w-0 truncate">{fullLabel}</span>
-      </span>
-    )
-  }
+  if (isQueueState(state) || state === 'dnf') return null
 
   return (
     <span
@@ -73,7 +57,7 @@ export function StatusPill({
 }
 
 interface PickerDef {
-  state: Exclude<BookState, 'queue_desk' | 'queue_night'>
+  state: VisibleState
   label: string
   icon?: 'desk' | 'night' | 'read' | 'wishlist'
 }
@@ -85,7 +69,6 @@ const NOW_ROW: PickerDef[] = [
 
 const OTHER_ROW: PickerDef[] = [
   { state: 'read', label: STATE_LABELS.read, icon: 'read' },
-  { state: 'dnf', label: STATE_LABELS.dnf },
 ]
 
 const CART_ROW: PickerDef[] = [{ state: 'wishlist', label: STATE_LABELS.wishlist, icon: 'wishlist' }]

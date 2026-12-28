@@ -295,7 +295,8 @@
 
 /* =========================================================
    Header
-   - mobile: Large Title w naturalnym przepływie + kompaktowy pasek 52 px po scrollu (> 40 px)
+   - mobile: sticky naglowek 52 px; tytul kurczy sie plynnie wraz ze scrollem
+     (--header-compact: 0 = Large Title, 1 = kompaktowy)
    - desktop: sticky 72 px, jedna linia
    - bez rozmywania tla: stale jednolite tlo var(--bg) (brak poświaty w dark mode)
    ========================================================= */
@@ -311,39 +312,25 @@
   box-shadow: inset 0 -1px 0 var(--line);
 }
 
-.mobile-compact-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 40;
+.mobile-sticky-header {
   background: var(--bg);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 180ms var(--ease-out),
-    visibility 0s linear 180ms;
 }
 
-.mobile-compact-bar::after {
-  content: '';
+.mobile-sticky-header-line {
   position: absolute;
-  left: 0;
   right: 0;
   bottom: 0;
+  left: 0;
   height: 1px;
   background: var(--line);
+  opacity: calc(var(--header-compact, 0) * 0.9);
   pointer-events: none;
 }
 
-.mobile-compact-bar.is-visible {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition:
-    opacity 180ms var(--ease-out),
-    visibility 0s linear 0s;
+.mobile-collapsing-title {
+  font-size: calc(17px + 17px * (1 - var(--header-compact, 0)));
+  line-height: calc(22px + 19px * (1 - var(--header-compact, 0)));
+  will-change: font-size;
 }
 
 .icon-btn {
@@ -503,11 +490,6 @@
   color: var(--st-read-fg);
   border-color: var(--st-read-line);
 }
-.st-pill-dnf {
-  background: var(--st-drop-bg);
-  color: var(--st-drop-fg);
-  border-color: var(--st-drop-line);
-}
 .st-pill-wish {
   background: var(--st-buy-bg);
   color: var(--st-buy-fg);
@@ -610,15 +592,6 @@
 }
 .stp-read.is-selected .stp-ic {
   color: var(--st-read-dot);
-}
-
-.stp-dnf.is-selected {
-  background: var(--st-drop-bg);
-  color: var(--st-drop-fg);
-  box-shadow: inset 0 0 0 1.5px var(--st-drop-fg);
-}
-.stp-dnf.is-selected .stp-dot-empty {
-  box-shadow: inset 0 0 0 1.5px var(--st-drop-fg);
 }
 
 .stp-wishlist.is-selected {

@@ -56,8 +56,8 @@ function RemoveFromQueueButton({
       type="button"
       onClick={onRemove}
       disabled={disabled}
-      aria-label="Remove from queue (mark as Did not finish)"
-      title="Remove from queue (mark as Did not finish)"
+      aria-label="Remove from queue"
+      title="Remove from queue"
       data-testid={`queue-remove-${book.id}`}
       className="queue-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--ink-2)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] focus-visible:outline-none disabled:opacity-40"
     >
@@ -376,6 +376,7 @@ export function QueueOrderSheet({
     queue_night: null,
   })
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [readOpen, setReadOpen] = useState(false)
   const [addingId, setAddingId] = useState<string | null>(null)
   const [addError, setAddError] = useState<string | null>(null)
   const [removingId, setRemovingId] = useState<string | null>(null)
@@ -410,6 +411,7 @@ export function QueueOrderSheet({
   // Picker dodawania zamyka się przy zmianie taba lub zamknięciu arkusza.
   useEffect(() => {
     setPickerOpen(false)
+    setReadOpen(false)
     setAddingId(null)
     setAddError(null)
     setRemovingId(null)
@@ -638,14 +640,12 @@ export function QueueOrderSheet({
     .filter((b) => b.state === 'read' && isNightTrack(b.category) === isNightTab)
     .slice()
     .sort(byTitle)
-  const dnfBooks = allLibraryBooks
-    .filter((b) => b.state === 'dnf' && isNightTrack(b.category) === isNightTab)
-    .slice()
-    .sort(byTitle)
   const candidates = allLibraryBooks
     .filter(
       (b) =>
         b.state !== 'wishlist' &&
+        b.state !== 'read' &&
+        b.state !== 'dnf' &&
         b.state !== activeQueue &&
         b.state !== activeSlot &&
         b.id !== activePinned?.id,
@@ -884,31 +884,36 @@ export function QueueOrderSheet({
 
             {readBooks.length > 0 ? (
               <section aria-label="Read" data-testid="queue-group-read">
-                <h3 className={GROUP_HEADING_CLASS}>Read</h3>
-                <div className="flex flex-col">
-                  {readBooks.map((book) => (
-                    <QuietStatusRow
-                      key={`read-${activeQueue}-${book.id}`}
-                      book={book}
-                      testId={`queue-read-${book.id}`}
+                <h3 className="m-0 px-4 pt-3 lg:px-6">
+                  <button
+                    type="button"
+                    onClick={() => setReadOpen((prev) => !prev)}
+                    aria-expanded={readOpen}
+                    data-testid="queue-read-toggle"
+                    className="flex min-h-[36px] w-full items-center justify-between gap-2 text-left text-[12px] leading-[16px] font-semibold tracking-[0.01em] text-[var(--ink-2)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] focus-visible:outline-none"
+                  >
+                    <span>
+                      Read ({readBooks.length})
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className={`shrink-0 transition-transform duration-150 motion-reduce:transition-none ${readOpen ? 'rotate-180' : ''}`}
                     />
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            {dnfBooks.length > 0 ? (
-              <section aria-label="Did not finish" data-testid="queue-group-dnf">
-                <h3 className={GROUP_HEADING_CLASS}>Did not finish</h3>
-                <div className="flex flex-col">
-                  {dnfBooks.map((book) => (
-                    <QuietStatusRow
-                      key={`dnf-${activeQueue}-${book.id}`}
-                      book={book}
-                      testId={`queue-dnf-${book.id}`}
-                    />
-                  ))}
-                </div>
+                  </button>
+                </h3>
+                {readOpen ? (
+                  <div className="flex flex-col">
+                    {readBooks.map((book) => (
+                      <QuietStatusRow
+                        key={`read-${activeQueue}-${book.id}`}
+                        book={book}
+                        testId={`queue-read-${book.id}`}
+                      />
+                    ))}
+                  </div>
+                ) : null}
               </section>
             ) : null}
           </>

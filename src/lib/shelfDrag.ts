@@ -9,8 +9,8 @@ export const STATE_ORDER: Record<BookState, number> = {
   nightstand: 1,
   queue_desk: 2,
   queue_night: 3,
-  read: 4,
-  dnf: 5,
+  dnf: 4,
+  read: 5,
   wishlist: 6,
 }
 
@@ -45,19 +45,31 @@ export function sortShelfBooks(
   books: readonly Book[],
   order?: readonly string[] | null,
 ): Book[] {
-  if (!order || order.length === 0) return baseSortShelfBooks(books)
-  const byId = new Map(books.map((book) => [book.id, book]))
-  const ordered: Book[] = []
-  const used = new Set<string>()
-  for (const id of order) {
-    if (used.has(id)) continue
-    const book = byId.get(id)
-    if (!book) continue
-    ordered.push(book)
-    used.add(id)
+  let sorted: Book[]
+  if (!order || order.length === 0) {
+    sorted = baseSortShelfBooks(books)
+  } else {
+    const byId = new Map(books.map((book) => [book.id, book]))
+    const ordered: Book[] = []
+    const used = new Set<string>()
+    for (const id of order) {
+      if (used.has(id)) continue
+      const book = byId.get(id)
+      if (!book) continue
+      ordered.push(book)
+      used.add(id)
+    }
+    const rest = baseSortShelfBooks(books.filter((book) => !used.has(book.id)))
+    sorted = [...ordered, ...rest]
   }
-  const rest = baseSortShelfBooks(books.filter((book) => !used.has(book.id)))
-  return [...ordered, ...rest]
+  // Przeczytane zawsze trafiaja na prawo, niezaleznie od recznej kolejnosci.
+  const unread: Book[] = []
+  const read: Book[] = []
+  for (const book of sorted) {
+    if (book.state === 'read') read.push(book)
+    else unread.push(book)
+  }
+  return [...unread, ...read]
 }
 
 /** Pelna lista id posiadanych ksiazek na polce w aktualnej kolejnosci (bez wishlist). */

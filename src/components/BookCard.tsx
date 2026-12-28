@@ -4,14 +4,9 @@ import type { Book } from '../../shared/types.js'
 import { Cover } from './Cover.js'
 import { StatusPill } from './StatusPill.js'
 
-/** Kolejka jest widoczna w sekcji kolejek, na karcie nie pokazujemy wtedy pilla. */
+/** Kolejka jest widoczna w sekcji kolejek, a ksiazki bez kolejki nie pokazuja pilla. */
 function showsStatusOnCard(book: Book): boolean {
-  return (
-    book.state === 'desk' ||
-    book.state === 'nightstand' ||
-    book.state === 'read' ||
-    book.state === 'dnf'
-  )
+  return book.state === 'desk' || book.state === 'nightstand' || book.state === 'read'
 }
 
 export function BookCard({

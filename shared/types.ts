@@ -305,7 +305,7 @@ export const STATE_LABELS: Record<
   desk: 'Desk',
   nightstand: 'Nightstand',
   read: 'Read',
-  dnf: 'Did Not Finish',
+  dnf: 'Unqueued',
   wishlist: 'Wishlist',
 }
 

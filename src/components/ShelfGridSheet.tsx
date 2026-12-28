@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import type { Book, LibraryResponse } from '../../shared/types.js'
 import { api, apiErrorMessage } from '../api.js'
-import { moveBookToIndex, sameBookOrder } from '../lib/shelfDrag.js'
 import { Cover } from './Cover.js'
 import { Sheet } from './Sheet.js'
 import { StatusPill } from './StatusPill.js'
@@ -32,6 +32,16 @@ interface PendingPress {
   tileEl: HTMLElement
 }
 
+interface GridMetrics {
+  gridEl: HTMLElement
+  cols: number
+  slotW: number
+  slotH: number
+  gapX: number
+  gapY: number
+  count: number
+}
+
 interface ActiveDrag {
   pointerId: number
   bookId: string
@@ -42,13 +52,14 @@ interface ActiveDrag {
   offsetX: number
   offsetY: number
   moved: number
-  targetIndex: number
+  initialIds: string[]
+  liveIds: string[]
+  slotIndex: number
+  metrics: GridMetrics | null
   needsTarget: boolean
-  forceNext: boolean
   tileEl: HTMLElement
   scrollerEl: HTMLElement
   ghostEl: HTMLElement
-  markerEl: HTMLElement
   prevOpacity: string
   prevTransition: string
   prevScrollerOverflowY: string
@@ -56,14 +67,9 @@ interface ActiveDrag {
   rafId: number
 }
 
-/** Kolejka jest widoczna w sekcji kolejek, na kafelku nie pokazujemy wtedy pilla. */
+/** Kolejka jest widoczna w sekcji kolejek, a ksiazki bez kolejki nie pokazuja pilla. */
 function showsStatusOnTile(book: Book): boolean {
-  return (
-    book.state === 'desk' ||
-    book.state === 'nightstand' ||
-    book.state === 'read' ||
-    book.state === 'dnf'
-  )
+  return book.state === 'desk' || book.state === 'nightstand' || book.state === 'read'
 }
 
 function createGhost(tileEl: HTMLElement, rect: DOMRect): HTMLElement {
@@ -107,77 +113,64 @@ function createGhost(tileEl: HTMLElement, rect: DOMRect): HTMLElement {
   return clone
 }
 
-function createMarker(): HTMLElement {
-  const marker = document.createElement('div')
-  marker.setAttribute('aria-hidden', 'true')
-  marker.setAttribute('data-testid', 'shelf-grid-marker')
-  marker.style.position = 'fixed'
-  marker.style.left = '0'
-  marker.style.top = '0'
-  marker.style.width = '3px'
-  marker.style.height = '0px'
-  marker.style.pointerEvents = 'none'
-  marker.style.zIndex = '250'
-  marker.style.display = 'none'
-  marker.style.background = 'var(--accent)'
-  marker.style.borderRadius = '2px'
-  marker.style.boxShadow = '0 1px 6px rgba(11, 103, 208, 0.35)'
-  marker.style.willChange = 'transform, height'
-  return marker
-}
-
-/**
- * Pierwszy kafelek, przed którym ma wylądować przeciągany element.
- * Iteracja w kolejności DOM: pointer powyżej wiersza kafelka albo w tym samym
- * wierszu po lewej od środka kafelka wyznacza indeks wstawienia.
- */
-function computeTargetIndex(tiles: HTMLElement[], x: number, y: number): number {
-  for (let index = 0; index < tiles.length; index += 1) {
-    const rect = tiles[index].getBoundingClientRect()
-    if (y < rect.top) return index
-    if (y <= rect.bottom && x < rect.left + rect.width / 2) return index
+function sameIds(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false
   }
-  return tiles.length
+  return true
 }
 
-function paintMarker(
-  marker: HTMLElement,
-  tiles: HTMLElement[],
-  targetIndex: number,
+function reorderIds(ids: readonly string[], bookId: string, slotIndex: number): string[] {
+  const rest = ids.filter((id) => id !== bookId)
+  const index = Math.max(0, Math.min(Math.trunc(slotIndex), rest.length))
+  rest.splice(index, 0, bookId)
+  return rest
+}
+
+function measureGridMetrics(
   gridEl: HTMLElement | null,
-): void {
-  if (tiles.length === 0) {
-    marker.style.display = 'none'
-    return
+  tiles: HTMLElement[],
+): GridMetrics | null {
+  if (!gridEl || tiles.length === 0) return null
+  const first = tiles[0].getBoundingClientRect()
+  if (first.width <= 0 || first.height <= 0) return null
+  let cols = 0
+  for (const tile of tiles) {
+    const rect = tile.getBoundingClientRect()
+    if (Math.abs(rect.top - first.top) > 2) break
+    cols += 1
   }
-  let gap = 12
-  if (gridEl) {
-    const columnGap = Number.parseFloat(window.getComputedStyle(gridEl).columnGap)
-    if (Number.isFinite(columnGap) && columnGap >= 0) gap = columnGap
+  if (cols === 0) cols = 1
+  const style = window.getComputedStyle(gridEl)
+  const parsedGapX = Number.parseFloat(style.columnGap)
+  const parsedGapY = Number.parseFloat(style.rowGap)
+  return {
+    gridEl,
+    cols,
+    slotW: first.width,
+    slotH: first.height,
+    gapX: Number.isFinite(parsedGapX) ? parsedGapX : 12,
+    gapY: Number.isFinite(parsedGapY) ? parsedGapY : 12,
+    count: tiles.length,
   }
-  let lineX: number
-  let reference: DOMRect
-  if (targetIndex <= 0) {
-    reference = tiles[0].getBoundingClientRect()
-    lineX = reference.left - gap / 2
-  } else if (targetIndex >= tiles.length) {
-    reference = tiles[tiles.length - 1].getBoundingClientRect()
-    lineX = reference.right + gap / 2
-  } else {
-    const prev = tiles[targetIndex - 1].getBoundingClientRect()
-    const next = tiles[targetIndex].getBoundingClientRect()
-    reference = next
-    if (next.top >= prev.bottom - 1) {
-      // Wstawienie na początku nowego wiersza siatki.
-      lineX = next.left - gap / 2
-    } else {
-      lineX = (prev.right + next.left) / 2
-    }
-  }
-  const clampedX = Math.max(2, Math.min(window.innerWidth - 5, lineX - 1.5))
-  marker.style.display = 'block'
-  marker.style.transform = `translate3d(${clampedX}px, ${reference.top}px, 0)`
-  marker.style.height = `${reference.height}px`
+}
+
+function slotIndexAt(
+  metrics: GridMetrics,
+  gridRect: DOMRect,
+  cx: number,
+  cy: number,
+): number {
+  const stepX = metrics.slotW + metrics.gapX
+  const stepY = metrics.slotH + metrics.gapY
+  const col = Math.max(
+    0,
+    Math.min(metrics.cols - 1, Math.floor((cx - gridRect.left) / stepX)),
+  )
+  const row = Math.max(0, Math.floor((cy - gridRect.top) / stepY))
+  const index = row * metrics.cols + col
+  return Math.max(0, Math.min(metrics.count - 1, index))
 }
 
 export function ShelfGridSheet({
@@ -190,6 +183,7 @@ export function ShelfGridSheet({
   onUpdated,
 }: ShelfGridSheetProps) {
   const titleId = useId()
+  const reduceMotion = useReducedMotion() === true
   const scrollerRef = useRef<HTMLDivElement>(null)
   const optionsRef = useRef({ shelfId, books, onOpenBook, onUpdated })
   optionsRef.current = { shelfId, books, onOpenBook, onUpdated }
@@ -197,6 +191,16 @@ export function ShelfGridSheet({
   const suppressClickRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [liveIds, setLiveIds] = useState<string[] | null>(null)
+
+  const displayBooks = useMemo(() => {
+    if (!liveIds) return books
+    const byId = new Map(books.map((book) => [book.id, book]))
+    const ordered = liveIds
+      .map((id) => byId.get(id))
+      .filter((book): book is Book => Boolean(book))
+    return ordered.length === books.length ? ordered : books
+  }, [books, liveIds])
 
   useEffect(() => {
     if (open) setError(null)
@@ -204,6 +208,7 @@ export function ShelfGridSheet({
 
   useEffect(() => {
     if (!open) return
+    setLiveIds(null)
 
     let pending: PendingPress | null = null
     let active: ActiveDrag | null = null
@@ -267,8 +272,8 @@ export function ShelfGridSheet({
       active = null
       window.cancelAnimationFrame(drag.rafId)
       try {
-        if (drag.tileEl.hasPointerCapture(drag.pointerId)) {
-          drag.tileEl.releasePointerCapture(drag.pointerId)
+        if (drag.scrollerEl.hasPointerCapture(drag.pointerId)) {
+          drag.scrollerEl.releasePointerCapture(drag.pointerId)
         }
       } catch {
         /* pointer capture mógł już zostać zwolniony */
@@ -278,7 +283,6 @@ export function ShelfGridSheet({
       window.removeEventListener('selectstart', preventSelect, true)
       window.removeEventListener('contextmenu', preventContextMenu, true)
       drag.ghostEl.remove()
-      drag.markerEl.remove()
       drag.tileEl.style.opacity = drag.prevOpacity
       drag.tileEl.style.transition = drag.prevTransition
       drag.tileEl.removeAttribute('data-dragging')
@@ -287,23 +291,27 @@ export function ShelfGridSheet({
       document.body.removeAttribute('data-shelf-grid-dragging')
     }
 
-    function paintFor(drag: ActiveDrag, targetIndex: number, tiles: HTMLElement[]): void {
-      drag.targetIndex = targetIndex
-      const gridEl = drag.scrollerEl.querySelector<HTMLElement>('[data-shelf-grid]')
-      paintMarker(drag.markerEl, tiles, targetIndex, gridEl)
-    }
-
-    function refreshTarget(drag: ActiveDrag, force: boolean): void {
-      const tiles = getTiles()
-      const next = computeTargetIndex(tiles, drag.lastX, drag.lastY)
-      if (!force && next === drag.targetIndex) return
-      paintFor(drag, next, tiles)
-    }
-
     function positionGhost(drag: ActiveDrag): void {
       const x = drag.lastX - drag.offsetX
       const y = drag.lastY - drag.offsetY
       drag.ghostEl.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.04)`
+    }
+
+    function updateDragTarget(drag: ActiveDrag): void {
+      if (!drag.metrics) return
+      const gridRect = drag.metrics.gridEl.getBoundingClientRect()
+      const cx = drag.lastX - drag.offsetX + drag.metrics.slotW / 2
+      const cy = drag.lastY - drag.offsetY + drag.metrics.slotH / 2
+      const index = slotIndexAt(drag.metrics, gridRect, cx, cy)
+      if (index === drag.slotIndex) return
+      const next = reorderIds(drag.liveIds, drag.bookId, index)
+      if (sameIds(next, drag.liveIds)) {
+        drag.slotIndex = index
+        return
+      }
+      drag.slotIndex = index
+      drag.liveIds = next
+      setLiveIds(next)
     }
 
     function tick(): void {
@@ -333,19 +341,16 @@ export function ShelfGridSheet({
         if (next !== before) {
           scroller.scrollTop = next
           drag.needsTarget = true
-          drag.forceNext = true
         }
       }
       if (drag.needsTarget) {
         drag.needsTarget = false
-        const force = drag.forceNext
-        drag.forceNext = false
-        refreshTarget(drag, force)
+        updateDragTarget(drag)
       }
       drag.rafId = window.requestAnimationFrame(tick)
     }
 
-    async function persistOrder(nextIds: string[]): Promise<void> {
+    async function persistOrder(nextIds: string[]): Promise<boolean> {
       const { shelfId: currentShelfId, onUpdated: notify } = optionsRef.current
       savingRef.current = true
       setSaving(true)
@@ -353,8 +358,10 @@ export function ShelfGridSheet({
       try {
         const lib = await api.reorderShelf(currentShelfId, nextIds)
         notify(lib)
+        return true
       } catch (err) {
         setError(apiErrorMessage(err, 'Could not change the order. Try again.'))
+        return false
       } finally {
         savingRef.current = false
         setSaving(false)
@@ -370,12 +377,14 @@ export function ShelfGridSheet({
       if (fromIndex === -1) return
       const rect = press.tileEl.getBoundingClientRect()
       if (rect.width <= 0 || rect.height <= 0) return
+      const gridEl = scrollerEl.querySelector<HTMLElement>('[data-shelf-grid]')
+      const metrics = measureGridMetrics(gridEl, tiles)
+      const initialIds = optionsRef.current.books.map((item) => item.id)
+      if (initialIds.length === 0 || !initialIds.includes(press.bookId)) return
       const ghostEl = createGhost(press.tileEl, rect)
-      const markerEl = createMarker()
       document.body.appendChild(ghostEl)
-      document.body.appendChild(markerEl)
       try {
-        press.tileEl.setPointerCapture(press.pointerId)
+        scrollerEl.setPointerCapture(press.pointerId)
       } catch {
         /* brak wsparcia pointer capture, zdarzenia i tak trafiają do window */
       }
@@ -389,13 +398,14 @@ export function ShelfGridSheet({
         offsetX: press.startX - rect.left,
         offsetY: press.startY - rect.top,
         moved: 0,
-        targetIndex: fromIndex,
-        needsTarget: true,
-        forceNext: true,
+        initialIds,
+        liveIds: initialIds,
+        slotIndex: fromIndex,
+        metrics,
+        needsTarget: false,
         tileEl: press.tileEl,
         scrollerEl,
         ghostEl,
-        markerEl,
         prevOpacity: press.tileEl.style.opacity,
         prevTransition: press.tileEl.style.transition,
         prevScrollerOverflowY: scrollerEl.style.overflowY,
@@ -403,8 +413,9 @@ export function ShelfGridSheet({
         rafId: 0,
       }
       active = drag
+      setLiveIds(initialIds)
       press.tileEl.style.transition = 'opacity 120ms ease-out'
-      press.tileEl.style.opacity = '0.32'
+      press.tileEl.style.opacity = '0'
       press.tileEl.setAttribute('data-dragging', 'true')
       scrollerEl.style.overflowY = 'hidden'
       scrollerEl.style.touchAction = 'none'
@@ -482,20 +493,23 @@ export function ShelfGridSheet({
       drag.lastY = event.clientY
       const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY)
       if (distance > drag.moved) drag.moved = distance
-      const tiles = getTiles()
-      const finalTarget = computeTargetIndex(tiles, event.clientX, event.clientY)
-      const { bookId, moved } = drag
+      updateDragTarget(drag)
+      const { bookId, initialIds, liveIds: finalIds, moved } = drag
       cleanupActive()
       armSuppression()
       if (moved <= MOVE_CANCEL_PX) {
         const book = optionsRef.current.books.find((item) => item.id === bookId)
+        setLiveIds(null)
         if (book) optionsRef.current.onOpenBook(book)
         return
       }
-      const currentIds = optionsRef.current.books.map((item) => item.id)
-      const nextIds = moveBookToIndex(currentIds, bookId, finalTarget)
-      if (sameBookOrder(currentIds, nextIds)) return
-      void persistOrder(nextIds)
+      if (sameIds(initialIds, finalIds)) {
+        setLiveIds(null)
+        return
+      }
+      void persistOrder(finalIds).then(() => {
+        setLiveIds(null)
+      })
     }
 
     function onPointerCancel(event: PointerEvent): void {
@@ -507,6 +521,7 @@ export function ShelfGridSheet({
       if (drag && drag.pointerId === event.pointerId) {
         cleanupActive()
         armSuppression()
+        setLiveIds(null)
       }
     }
 
@@ -515,6 +530,7 @@ export function ShelfGridSheet({
       if (drag && drag.pointerId === event.pointerId) {
         cleanupActive()
         armSuppression()
+        setLiveIds(null)
       }
     }
 
@@ -545,7 +561,10 @@ export function ShelfGridSheet({
 
     function onWindowBlur(): void {
       clearPending()
-      if (active) cleanupActive()
+      if (active) {
+        cleanupActive()
+        setLiveIds(null)
+      }
     }
 
     window.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true })
@@ -571,6 +590,7 @@ export function ShelfGridSheet({
       clearPending()
       cleanupActive()
       resetSuppression()
+      setLiveIds(null)
     }
   }, [open])
 
@@ -646,9 +666,15 @@ export function ShelfGridSheet({
               aria-busy={saving || undefined}
               className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-5 lg:gap-x-5"
             >
-              {books.map((book, index) => (
-                <button
+              {displayBooks.map((book, index) => (
+                <motion.button
                   key={book.id}
+                  layout="position"
+                  transition={
+                    reduceMotion
+                      ? { duration: 0.001 }
+                      : { type: 'spring', stiffness: 520, damping: 40, mass: 0.6 }
+                  }
                   type="button"
                   data-testid={`shelf-grid-tile-${book.id}`}
                   data-book-id={book.id}
@@ -682,7 +708,7 @@ export function ShelfGridSheet({
                       <StatusPill state={book.state} queuePosition={book.queuePosition} />
                     ) : null}
                   </span>
-                </button>
+                </motion.button>
               ))}
             </div>
           </>
