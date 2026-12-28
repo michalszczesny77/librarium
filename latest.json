@@ -1,7 +1,7 @@
 {
-  "version": "1.0.6",
-  "url": "https://github.com/michalszczesny77/librarium/releases/download/ota-1.0.6/librarium-mobile-bundle.zip",
-  "checksum": "669ebcc21a1e723111b85cae15c9047097ffe8393919d652d8f31e63330f6292",
-  "commit": "f44cd1a0e19a8b73a6b671abd58c5e921c0153c1",
-  "publishedAt": "2026-12-28T17:19:16Z"
+  "version": "1.0.7",
+  "url": "https://github.com/michalszczesny77/librarium/releases/download/ota-1.0.7/librarium-mobile-bundle.zip",
+  "checksum": "3c788d1a04b907bd5dfe2d81c753c7a0ce72be923eec34888e0217c964b2d9bc",
+  "commit": "23e02a817b53995667de567bbdabe86d7e1630fd",
+  "publishedAt": "2026-12-28T17:20:10Z"
 }
