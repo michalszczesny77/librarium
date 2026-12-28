@@ -60,8 +60,6 @@ interface ActiveDrag {
   tileEl: HTMLElement
   scrollerEl: HTMLElement
   ghostEl: HTMLElement
-  prevOpacity: string
-  prevTransition: string
   prevScrollerOverflowY: string
   prevScrollerTouchAction: string
   rafId: number
@@ -192,6 +190,7 @@ export function ShelfGridSheet({
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [liveIds, setLiveIds] = useState<string[] | null>(null)
+  const [draggingId, setDraggingId] = useState<string | null>(null)
 
   const displayBooks = useMemo(() => {
     if (!liveIds) return books
@@ -209,6 +208,7 @@ export function ShelfGridSheet({
   useEffect(() => {
     if (!open) return
     setLiveIds(null)
+    setDraggingId(null)
 
     let pending: PendingPress | null = null
     let active: ActiveDrag | null = null
@@ -283,9 +283,8 @@ export function ShelfGridSheet({
       window.removeEventListener('selectstart', preventSelect, true)
       window.removeEventListener('contextmenu', preventContextMenu, true)
       drag.ghostEl.remove()
-      drag.tileEl.style.opacity = drag.prevOpacity
-      drag.tileEl.style.transition = drag.prevTransition
       drag.tileEl.removeAttribute('data-dragging')
+      setDraggingId(null)
       drag.scrollerEl.style.overflowY = drag.prevScrollerOverflowY
       drag.scrollerEl.style.touchAction = drag.prevScrollerTouchAction
       document.body.removeAttribute('data-shelf-grid-dragging')
@@ -406,16 +405,13 @@ export function ShelfGridSheet({
         tileEl: press.tileEl,
         scrollerEl,
         ghostEl,
-        prevOpacity: press.tileEl.style.opacity,
-        prevTransition: press.tileEl.style.transition,
         prevScrollerOverflowY: scrollerEl.style.overflowY,
         prevScrollerTouchAction: scrollerEl.style.touchAction,
         rafId: 0,
       }
       active = drag
       setLiveIds(initialIds)
-      press.tileEl.style.transition = 'opacity 120ms ease-out'
-      press.tileEl.style.opacity = '0'
+      setDraggingId(press.bookId)
       press.tileEl.setAttribute('data-dragging', 'true')
       scrollerEl.style.overflowY = 'hidden'
       scrollerEl.style.touchAction = 'none'
@@ -522,6 +518,7 @@ export function ShelfGridSheet({
         cleanupActive()
         armSuppression()
         setLiveIds(null)
+        setDraggingId(null)
       }
     }
 
@@ -531,6 +528,7 @@ export function ShelfGridSheet({
         cleanupActive()
         armSuppression()
         setLiveIds(null)
+        setDraggingId(null)
       }
     }
 
@@ -564,6 +562,7 @@ export function ShelfGridSheet({
       if (active) {
         cleanupActive()
         setLiveIds(null)
+        setDraggingId(null)
       }
     }
 
@@ -591,6 +590,7 @@ export function ShelfGridSheet({
       cleanupActive()
       resetSuppression()
       setLiveIds(null)
+      setDraggingId(null)
     }
   }, [open])
 
@@ -692,6 +692,7 @@ export function ShelfGridSheet({
                     WebkitTouchCallout: 'none',
                     WebkitUserSelect: 'none',
                     userSelect: 'none',
+                    opacity: draggingId === book.id ? 0 : 1,
                   }}
                 >
                   <Cover
